@@ -5,11 +5,13 @@ that [meta](https://github.com/mateodelnorte/meta) manages.
 
 ## Project structure
 
-The following repositories are NOT separate child repositories: 
-- `documentation/`: documentation and language instructions.
-- `tasks/`: task plans and issues related to the project.
+These folders are part of the meta-repository. They are not child
+repositories:
 
-All other repositories are separate child repositories mangaged by this meta repo.
+- `documentation/`: Documentation and language instructions.
+- `tasks/`: Task plans and issues for the project.
+
+All other folders are child repositories. The meta-repository manages them.
 Before you work in a child repository, read its `AGENTS.md` file.
 Instructions in a child repository have priority over this file in that
 repository.
@@ -34,12 +36,13 @@ repository.
 - Run Git commands from the child repository folder, not from the workspace
   folder.
 
+## Workflow
+
+- In the meta-repository, commit to `main`.
+- In a child repository, create a branch before you commit.
+- Do not push commits to the remote repository unless the user asks for it.
+
 ## Writing style
 
-Follow `writing-style.md` for all documentation, instructions and explanations.
-
-# Workflow
-
-- Commit to `main` in the top-level meta respository.
-- Create a branch before commiting in the child directories
-- Do not push commits to upstream unless asked to.
+Follow `documentation/writing-style.md` for all documentation, instructions
+and explanations.
