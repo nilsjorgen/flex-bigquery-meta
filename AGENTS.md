@@ -38,8 +38,10 @@ repository.
 
 ## Workflow
 
-- In the meta-repository, commit to `main`.
-- In a child repository, create a branch before you commit.
+- Do not create or switch branches or worktrees, or create commits, unless the
+  user explicitly requests it.
+- When the user asks for a commit, use the `commit` skill. It is in
+  `.github/skills/commit` in the meta-repository.
 - Do not push commits to the remote repository unless the user asks for it.
 
 ## Writing style
