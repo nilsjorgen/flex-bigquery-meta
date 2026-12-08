@@ -5,7 +5,7 @@ that [meta](https://github.com/mateodelnorte/meta) manages.
 
 ## Project structure
 
-The following repositories are NOT searate chile repositories: 
+The following repositories are NOT separate child repositories: 
 - `documentation/`: documentation and language instructions.
 - `tasks/`: task plans and issues related to the project.
 
