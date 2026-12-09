@@ -95,9 +95,9 @@ Use two rules for the time windows:
 11. Add the verify commands to `tasks/datastream-staleness-bq.sh`. Use the read commands from step 9. Show the
     commands to the developer. The developer runs them and gives the output to the agent. Expected result: All
     tables show `INTERVAL 6 HOUR`. The next scheduled Soda run has no new failed checks.
-12. Write `README.md` in the meta-repository. Describe each child repository, its responsibility and the dataflow from
-    Cloud SQL through Datastream and BigQuery views to the Soda checks. Include staleness and the invariants that a
-    change can break. Keep it detailed but short.
+12. Update the  `README.md` in the meta-repository if necessary. Describe each child repository, its responsibility 
+    and the dataflow from Cloud SQL through Datastream and BigQuery views to the Soda checks. 
+    Include staleness and the invariants that a change can break. Keep it detailed but short.
 13. Add a section to `AGENTS.md` in the meta-repository. Tell agents to read `README.md` before a change that affects
     the architecture or the dataflow.
 14. In `.github/skills/create-task/SKILL.md`, replace the reference to `documentation/application-architecture.md`

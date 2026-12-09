@@ -1,7 +1,7 @@
 # AGENTS.md
 
 This workspace is a meta-repository. It contains independent Git repositories
-that [meta](https://github.com/mateodelnorte/meta) manages.
+that [meta](https://github.com/gitkb/meta) manages.
 
 ## Project structure
 
