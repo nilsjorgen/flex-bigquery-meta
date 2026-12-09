@@ -127,7 +127,7 @@ Replace ⬜ with ✅ when a step is done.
 
 | Step | Task                                  | Status |
 |------|---------------------------------------|--------|
-| 1    | Widen reconciliation view cutoffs     | ⬜     |
+| 1    | Widen reconciliation view cutoffs     | ✅     |
 | 2    | Widen business view windows           | ⬜     |
 | 3    | Set staleness on the streams          | ⬜     |
 | 4    | Update the Soda contracts             | ⬜     |
