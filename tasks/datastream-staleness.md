@@ -27,6 +27,7 @@ repositories.
 - In scope: The `locals` block and all module calls in `prod/datastreams.tf` and `dev/datastreams.tf`.
 - In scope: The views in `prod/soda-dataset.tf` that have a time window.
 - In scope: The contracts in `nais/soda-checks-prod.yaml` and `local/soda-checks/`, and the schedule in `nais/prod.yaml`.
+- In scope: The staleness text in `README.md` and `AGENTS.md` in `flex-bigquery-terraform` and `flex-bigquery-soda`.
 - In scope: `README.md`, `AGENTS.md` and `.github/skills/create-task/SKILL.md` in the meta-repository.
 - In scope: The `bq` command file `tasks/datastream-staleness-bq.sh`. The agent writes it. The developer runs it.
 - Out of scope: The default value and the description of `bigquery_table_freshness` in
@@ -52,31 +53,25 @@ do not cause drift.
 Use two rules for the time windows:
 
 - A 2-hour cutoff is 1 hour staleness plus 1 hour margin. Replace the staleness: 6 + 1 = 7 hours.
-- A window of 24 hours or more is a business rule without staleness. Add 6 hours to it.
+- A window of 24 hours or more is a business rule without staleness. Keep it if the window minus 6 hours still
+  detects the error. Add 6 hours only if it does not.
 
 ## Steps
 
 1. In `flex-bigquery-terraform/prod/soda-dataset.tf`, change the cutoff from 2 to 7 hours in the six reconciliation
    views (`*_avstemming` with `EXTERNAL_QUERY`). Change both the PostgreSQL side and the BigQuery side.
-2. In the same file, change the time window of these views:
-   - `sendt_sykepengesoknad_arkivering_oppgave_avstemming`: `INTERVAL 2 HOUR` to `INTERVAL 7 HOUR`.
-   - `spinnsyn_utbetaling_spinnsyn_arkivering_avstemming`: `INTERVAL 24 HOUR` to `INTERVAL 30 HOUR`, two times.
-   - `frisk_til_arbeid_vedtak_ubehandlet`: `INTERVAL 24 HOUR` to `INTERVAL 30 HOUR`.
-   - `forsinket_saksbehandling_varslinger_sendt_nylig`: `INTERVAL 96 HOUR` to `INTERVAL 102 HOUR`.
-   - `sykepengesoknad_vedtaksperiode_oppdatert_siste_dogn` and
-     `innteksmelding_status_vedtaksperiode_oppdatert_siste_dogn`: `INTERVAL 24 HOUR` to `INTERVAL 30 HOUR`.
+2. In the same file, change the time window of `sendt_sykepengesoknad_arkivering_oppgave_avstemming` from
+   `INTERVAL 2 HOUR` to `INTERVAL 7 HOUR`. Keep the windows of the other views. See the Notes for the reason.
 3. In `prod/datastreams.tf` and `dev/datastreams.tf`, add `bigquery_table_freshness = "21600s"` to `locals`. Set
    `bigquery_table_freshness = local.bigquery_table_freshness` in all module calls.
 4. In `flex-bigquery-soda`, update `nais/soda-checks-prod.yaml` and the same files in `local/soda-checks/`:
    - In the six `public_*` freshness contracts, change `must_be_less_than: 24` to `30`, and "siste 24 timer" to
      "siste 30 timer".
-   - In `frisk_til_arbeid_vedtak_ubehandlet`, change "24 timer" to "30 timer" in `name`.
-   - In the two `*_vedtaksperiode_oppdatert_siste_dogn` contracts, change "24 timene" to "30 timene" in `name`.
 5. In `nais/prod.yaml`, change `schedule` from `'00 4 * * 1-5'` to `'00 4 * * *'`. With a 7-hour cutoff and a two-day
    lookback, a weekday schedule leaves a gap from Thursday 21:00 to Saturday 00:00.
 6. Validate the changes. Run `terraform fmt -check`, `validate` and `plan` in `prod/` and `dev/`. Run
    `make run-soda-checks` in `flex-bigquery-soda/local`. Expected result: The plan has only in-place updates of
-   12 views in `prod/`, and of `data_freshness` on 7 streams in `prod/` and 2 streams in `dev/`. The plan replaces
+   7 views in `prod/`, and of `data_freshness` on 7 streams in `prod/` and 2 streams in `dev/`. The plan replaces
    or deletes no resource.
 7. Merge the `flex-bigquery-terraform` change to `main`. Expected result: CI applies to `dev` and `prod`.
    `gcloud datastream streams describe` shows `state` `RUNNING` and `dataFreshness` `21600s` for all streams.
@@ -105,6 +100,17 @@ Use two rules for the time windows:
 
 ## Notes
 
+- Step 2 keeps these windows, because the window minus 6 hours staleness still detects the error:
+  - `spinnsyn_utbetaling_spinnsyn_arkivering_avstemming`: The window is from 24 hours to 14 days. 6 hours
+    staleness does not move the start of the window enough to hide an error.
+  - `frisk_til_arbeid_vedtak_ubehandlet`: 24 hours minus 6 hours staleness is enough to detect an error.
+  - `forsinket_saksbehandling_varslinger_sendt_nylig`: 96 hours minus 6 hours staleness is enough.
+  - `sykepengesoknad_vedtaksperiode_oppdatert_siste_dogn` and
+    `innteksmelding_status_vedtaksperiode_oppdatert_siste_dogn`: 24 hours minus 6 hours staleness is enough.
+  - The Soda contracts for these views keep their names, because the windows do not change.
+- The `README.md` and `AGENTS.md` files in `flex-bigquery-terraform` and `flex-bigquery-soda` tell that the streamed
+  tables have 6 hours staleness, and that the staleness limits the time windows. The developer requested this
+  change together with step 2.
 - Do not use the branch prefix `dev-` in `flex-bigquery-terraform` until step 6 passes. The prefix starts an apply to
   `dev`.
 - Steps 9 to 11 must come after steps 7 and 8. Before that, the old views give false alerts with 6 hours staleness.
@@ -128,7 +134,7 @@ Replace ⬜ with ✅ when a step is done.
 | Step | Task                                  | Status |
 |------|---------------------------------------|--------|
 | 1    | Widen reconciliation view cutoffs     | ✅     |
-| 2    | Widen business view windows           | ⬜     |
+| 2    | Widen business view windows           | ✅     |
 | 3    | Set staleness on the streams          | ⬜     |
 | 4    | Update the Soda contracts             | ⬜     |
 | 5    | Run Soda every day                    | ⬜     |
