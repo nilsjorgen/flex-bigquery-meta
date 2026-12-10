@@ -65,14 +65,17 @@ Use two rules for the time windows:
 3. In `prod/datastreams.tf` and `dev/datastreams.tf`, add `bigquery_table_freshness = "21600s"` to `locals`. Set
    `bigquery_table_freshness = local.bigquery_table_freshness` in all module calls.
 4. In `flex-bigquery-soda`, update `nais/soda-checks-prod.yaml` and the same files in `local/soda-checks/`:
-   - In the six `public_*` freshness contracts, change `must_be_less_than: 24` to `30`, and "siste 24 timer" to
-     "siste 30 timer".
+   - In the six `public_*` freshness contracts, keep `must_be_less_than: 24`. With 6 hours staleness, the check
+     needs new data from 24 to 6 hours before the run. Change the name to "Det finnes data i X som ikke er streamet
+     til BigQuery.", so that the name does not include the threshold. If a check gives false alerts on weekends,
+     increase the threshold for that table.
+   - In `README.md`, tell that staleness can cause false alerts, and when to increase the threshold.
 5. In `nais/prod.yaml`, change `schedule` from `'00 4 * * 1-5'` to `'00 4 * * *'`. With a 7-hour cutoff and a two-day
    lookback, a weekday schedule leaves a gap from Thursday 21:00 to Saturday 00:00.
 6. Validate the changes. Run `terraform fmt -check`, `validate` and `plan` in `prod/` and `dev/`. Run
    `make run-soda-checks` in `flex-bigquery-soda/local`. Expected result: The plan has only in-place updates of
-   7 views in `prod/`, and of `data_freshness` on 7 streams in `prod/` and 2 streams in `dev/`. The plan replaces
-   or deletes no resource.
+   `data_freshness` on 7 streams in `prod/` and 2 streams in `dev/`. The 7 view updates from steps 1 and 2 are
+   already applied on `main`, so they are not in the plan. The plan replaces or deletes no resource.
 7. Merge the `flex-bigquery-terraform` change to `main`. Expected result: CI applies to `dev` and `prod`.
    `gcloud datastream streams describe` shows `state` `RUNNING` and `dataFreshness` `21600s` for all streams.
 8. Merge the `flex-bigquery-soda` change to `main`. Expected result: The run-once job passes.
@@ -135,10 +138,10 @@ Replace ⬜ with ✅ when a step is done.
 |------|---------------------------------------|--------|
 | 1    | Widen reconciliation view cutoffs     | ✅     |
 | 2    | Widen business view windows           | ✅     |
-| 3    | Set staleness on the streams          | ⬜     |
-| 4    | Update the Soda contracts             | ⬜     |
-| 5    | Run Soda every day                    | ⬜     |
-| 6    | Validate the changes                  | ⬜     |
+| 3    | Set staleness on the streams          | ✅     |
+| 4    | Update the Soda contracts             | ✅     |
+| 5    | Run Soda every day                    | ✅     |
+| 6    | Validate the changes                  | ✅     |
 | 7    | Merge and apply Terraform             | ⬜     |
 | 8    | Merge and deploy Soda                 | ⬜     |
 | 9    | Read current table staleness          | ⬜     |
