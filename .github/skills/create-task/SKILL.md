@@ -16,7 +16,7 @@ Do not change code in this skill.
 2. Read `tasks/TEMPLATE.md`. The task file must follow its sections and rules.
 3. Read the problem from the user.
 4. Find the code, schema and configuration that the problem is about.
-5. If the problem changes the dataflow, read `documentation/application-architecture.md`. Identify the invariants
+5. If the problem changes the dataflow, read `README.md`. Identify the invariants
    that the task can affect.
 
 ## Clarification
@@ -27,7 +27,7 @@ Ask the user when something is unclear. Do not guess. A wrong guess gives a wron
    - The goal or a constraint is not clear.
    - A part can be in scope or out of scope.
    - There is more than one good approach.
-   - The task breaks an invariant in `documentation/application-architecture.md`.
+   - The task breaks an invariant in the `Invariants` section in `README.md`.
 2. Ask all questions in one form with the `ask_user` tool. Give a recommended answer as the default when you have one.
 3. Repeat until no questions are open.
 

@@ -22,7 +22,16 @@ repository.
    Datastream pipeline from Cloud SQL (PostgreSQL) to BigQuery.
 2. `flex-bigquery-terraform` uses the module through a pinned `ref` tag. It also
    creates BigQuery datasets and views.
-3. `flex-bigquery-soda` runs Soda checks on the views in `soda_dataset`.
+3. `flex-bigquery-soda` runs Soda checks on the streamed tables and on the views
+   in `soda_dataset`.
+
+## Architecture and dataflow
+
+`README.md` describes the responsibilities, the dataflow, the staleness and the
+invariants. Read it before a change that affects the architecture or the
+dataflow. Examples are a change to the staleness, a stream, a time window, a
+freshness threshold or the Soda schedule. A change that breaks an invariant
+gives false alerts or hides errors.
 
 ## Cross-repository changes
 

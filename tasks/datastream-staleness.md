@@ -142,11 +142,11 @@ Replace ⬜ with ✅ when a step is done.
 | 4    | Update the Soda contracts             | ✅     |
 | 5    | Run Soda every day                    | ✅     |
 | 6    | Validate the changes                  | ✅     |
-| 7    | Merge and apply Terraform             | ⬜     |
-| 8    | Merge and deploy Soda                 | ⬜     |
-| 9    | Read current table staleness          | ⬜     |
-| 10   | Change staleness on existing tables   | ⬜     |
+| 7    | Merge and apply Terraform             | ✅     |
+| 8    | Merge and deploy Soda                 | ✅     |
+| 9    | Read current table staleness          | ✅     |
+| 10   | Change staleness on existing tables   | ✅     |
 | 11   | Verify production and dev             | ⬜     |
-| 12   | Write the meta-repository README      | ⬜     |
-| 13   | Refer to README in AGENTS.md          | ⬜     |
-| 14   | Update the create-task skill          | ⬜     |
+| 12   | Write the meta-repository README      | ✅     |
+| 13   | Refer to README in AGENTS.md          | ✅     |
+| 14   | Update the create-task skill          | ✅     |

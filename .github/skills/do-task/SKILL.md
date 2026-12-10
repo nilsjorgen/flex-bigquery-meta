@@ -25,7 +25,7 @@ You verify the step and mark it as done.
 2. Read the full task file.
 3. Read the Goal, Scope, Approach and Notes. They apply to all steps.
 4. Read the files in `.github/instructions/` that apply to the files that the step changes.
-5. If the step changes the dataflow, read `documentation/application-architecture.md`.
+5. If the step changes the dataflow, read `README.md`.
 6. Find the code that the step names.
 7. Compare the facts in the task file with the code.
 
